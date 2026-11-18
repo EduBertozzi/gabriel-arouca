@@ -7,9 +7,9 @@
 // Favoritos — Reels do Instagram mostrados no topo.
 // "thumb" é a capa (arquivo na pasta img/).
 const favoritos = [
-  { url:"https://www.instagram.com/reel/DDstr2MpzZy/", thumb:"img/fav-01.webp", title:"Reel · Destaque 01", sub:"Conteúdo vertical" },
-  { url:"https://www.instagram.com/reel/DBAIUb9vKDq/", thumb:"img/fav-02.webp", title:"Reel · Destaque 02", sub:"Conteúdo vertical" },
-  { url:"https://www.instagram.com/reel/C1mpaKSu8Mj/", thumb:"img/fav-03.webp", title:"Reel · Destaque 03", sub:"Conteúdo vertical" },
+  { url:"https://www.instagram.com/reel/DDstr2MpzZy/", thumb:"img/fav-01.webp", title:"A Oficina da Adam no TikTok Awards", sub:"Adam Mitch · 38 mil curtidas" },
+  { url:"https://www.instagram.com/reel/DBAIUb9vKDq/", thumb:"img/fav-02.webp", title:"Burlesque no Halloween Sephora", sub:"Adam Mitch · 27 mil curtidas" },
+  { url:"https://www.instagram.com/reel/C1mpaKSu8Mj/", thumb:"img/fav-03.webp", title:"Ainda dá tempo?", sub:"Adam Mitch · 11 mil curtidas" },
 ];
 
 // Influenciadores com quem trabalhei.

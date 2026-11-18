@@ -145,7 +145,7 @@ section{padding:68px 0;position:relative}
 .favs{display:flex;gap:18px;justify-content:center;align-items:flex-start;flex-wrap:wrap;max-width:650px;margin:0 auto}
 .fav{flex:0 1 185px;max-width:185px}
 .reel{position:relative;display:flex;flex-direction:column;justify-content:space-between;
-  width:100%;max-width:132px;margin:0 auto;aspect-ratio:9/16;padding:13px;border-radius:16px;overflow:hidden;
+  width:100%;max-width:185px;margin:0 auto;aspect-ratio:9/16;padding:13px;border-radius:16px;overflow:hidden;
   text-decoration:none;color:inherit;cursor:pointer;
   border:1px solid var(--line-soft);box-shadow:var(--shadow);background:linear-gradient(165deg,#13243a,#0c1623);
   transition:transform .45s var(--ease-out),border-color .35s}
