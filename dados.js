@@ -70,7 +70,7 @@ const clients = [
 ];
 
 // Projetos autorais: um vídeo em destaque + os demais em grade.
-const feature = {id:"X89Ewaanmh0", title:"If Nobody Cares — Official Music Video", sub:"Louis Nolasco · Direção & Edição"};
+const feature = {id:"X89Ewaanmh0", title:"If Nobody Cares — Official Music Video", sub:"Louis Nolasco · Direção, produção, gravação & edição"};
 const autorais = [
   {id:"GoDb5Ptq83w", tag:"Live Performance", title:"Louis Nolasco — If Nobody Cares (Live)"},
   {id:"exWbVHdPd-c", tag:"Lyric Video", title:"Louis Nolasco — If Nobody Cares (Lyric)"},
