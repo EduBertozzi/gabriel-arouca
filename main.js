@@ -19,7 +19,7 @@ const vcard = v => `
 const favCard = f => `
   <div class="fav"><a class="reel" href="${f.url}" target="_blank" rel="noopener" aria-label="Assistir ${f.title} no Instagram">
     <img class="reel-thumb" src="${f.thumb}" alt="" loading="lazy"><div class="reel-shade"></div>
-    <div class="src">${ICON.ig} REEL · INSTAGRAM</div>
+    <div class="src">${ICON.ig} INSTAGRAM</div>
     <div class="ply">${ICON.play}</div>
     <div><div class="rl-ttl">${f.title}</div><div class="rl-sub">${f.sub}</div></div>
   </a></div>`;

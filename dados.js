@@ -4,7 +4,7 @@
    (o código depois de watch?v= ou /shorts/ no link).
    ========================================================= */
 
-// Favoritos — Reels do Instagram mostrados no topo.
+// Favoritos — vídeos do Instagram mostrados no topo.
 // "thumb" é a capa (arquivo na pasta img/).
 const favoritos = [
   { url:"https://www.instagram.com/reel/DDstr2MpzZy/", thumb:"img/fav-01.webp", title:"A Oficina da Adam no TikTok Awards", sub:"Adam Mitch · 38 mil curtidas" },
