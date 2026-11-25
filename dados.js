@@ -6,7 +6,10 @@
 
 // Favoritos — vídeos do Instagram mostrados no topo.
 // "thumb" é a capa (arquivo na pasta img/).
+// Vídeo ainda não postado: use "video" (arquivo na pasta video/) no lugar de "url" e ele toca no próprio site.
 const favoritos = [
+  { url:"https://www.instagram.com/reel/Df-ZWaiIUY7/", thumb:"img/samara-natal.webp", title:"A Árvore de Natal Fashinista", sub:"Samara Checon · Natal 2026" },
+  { video:"video/samara-filmes-de-natal.mp4", thumb:"img/samara-filmes-natal.webp", title:"Filmes de Natal para Maratonar", sub:"Samara Checon · Natal 2026" },
   { url:"https://www.instagram.com/reel/DDstr2MpzZy/", thumb:"img/fav-01.webp", title:"A Oficina da Adam no TikTok Awards", sub:"Adam Mitch · 38 mil curtidas" },
   { url:"https://www.instagram.com/reel/DBAIUb9vKDq/", thumb:"img/fav-02.webp", title:"Burlesque no Halloween Sephora", sub:"Adam Mitch · 27 mil curtidas" },
   { url:"https://www.instagram.com/reel/C1mpaKSu8Mj/", thumb:"img/fav-03.webp", title:"Ainda dá tempo?", sub:"Adam Mitch · 11 mil curtidas" },
@@ -23,9 +26,20 @@ const influencers = [
     instagram:"https://www.instagram.com/adammitch/",
     desc:"Referência em maquiagem e moda. Testes icônicos, resenhas de produtos e fragrâncias no formato “see now, buy now”.",
     stats:[{n:"460 mil",l:"YouTube"},{n:"2 mi",l:"Instagram"}] },
+  { name:"Samara Checon", handle:"@samarachecon", photo:"img/samara-checon.webp", mono:"SC",
+    instagram:"https://www.instagram.com/samarachecon/",
+    desc:"Curadoria de escolhas: viagens, moda, beleza e cultura com repertório. Criadora da série DEEP, de análises que mudam como você escolhe.",
+    stats:[{n:"485 mil",l:"Instagram"},{n:"8,9 mil",l:"Publicações"}] },
 ];
 
-// Vídeos do YouTube por criador. "shortsChannel" mostra o botão "Ver no canal" (deixe "" para esconder).
+// Fotos de um ensaio na pasta img/ensaios/: nome-01.webp (grande) e nome-01-p.webp (prévia).
+const ensaio = (nome, n) => Array.from({length:n}, (_, i) => {
+  const b = `img/ensaios/${nome}-${String(i + 1).padStart(2, '0')}`;
+  return {g:`${b}.webp`, p:`${b}-p.webp`};
+});
+
+// Vídeos por criador. "shortsChannel" mostra o botão "Ver no canal" / "Ver no Instagram" (deixe "" para esconder).
+// Nos vídeos curtos: "id" = YouTube; "url" + "thumb" = Instagram; "video" + "thumb" = arquivo próprio que toca no site.
 // Os primeiros 4 Shorts aparecem; os outros ficam no botão "Ver mais Shorts".
 const clients = [
   { name:"Karen Bachini", role:"YouTube", shortsChannel:"",
@@ -66,6 +80,21 @@ const clients = [
       {id:"RPfRXH9Kgn4", title:"GRWM"},
       {id:"8To8DoJgcgo", title:"Acho que Estou Apaixonada"},
       {id:"JoG19Jo2tiA", title:"Short · Adam Mitch"},
+    ]},
+  { name:"Samara Checon", role:"Instagram", shortsChannel:"https://www.instagram.com/samarachecon/",
+    videos:[],
+    shorts:[
+      {url:"https://www.instagram.com/reel/Df-ZWaiIUY7/", thumb:"img/samara-natal.webp", title:"A Árvore de Natal Fashinista"},
+      {video:"video/samara-filmes-de-natal.mp4", thumb:"img/samara-filmes-natal.webp", title:"Filmes de Natal para Maratonar"},
+      {url:"https://www.instagram.com/reel/Ddok9L5o_Yt/", thumb:"img/samara-looks.webp", title:"Qual Look Mais Te Pegou?"},
+    ],
+    // Ensaios de fotos: aparecem em "Fotografia" como montes de fotos que abrem no visualizador.
+    // A primeira foto da lista é a capa. "url" (opcional) mostra o botão "Ver no Instagram".
+    fotos:[
+      {title:"Jaqueta Laço", sub:"Editorial de moda", fotos:ensaio("jaqueta-laco", 8)},
+      {title:"Look Camisas", sub:"Editorial de moda", fotos:ensaio("look-camisas", 5)},
+      {title:"Bastidores", sub:"Beleza e styling", fotos:ensaio("bastidores", 11)},
+      {title:"The Rise of Red", sub:"Ensaio de Halloween", url:"https://www.instagram.com/p/DfDxh_DG6mq/", fotos:ensaio("rise-of-red", 11)},
     ]},
 ];
 
