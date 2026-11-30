@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ordem das Grandes participações · editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Mesmo CSS do site: a prévia dos cards fica igual ao que vai ao ar. -->
+<link rel="stylesheet" href="../style.css">
+<style>
+  body{min-height:100vh;padding:48px 0 80px;background:
+    radial-gradient(800px 500px at 50% 0%, rgba(122,200,255,.14), transparent 60%), var(--bg-0)}
+  .ed-head{text-align:center;margin-bottom:34px}
+  .ed-head .sec-tag{justify-content:center}
+  .ed-head .sec-tag::before{display:none}
+  .ed-head h1{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(1.8rem,3.6vw,2.6rem);letter-spacing:-1px;line-height:1.1}
+  .ed-head h1 em{font-style:italic;color:var(--ice-pale)}
+  .ed-head p{color:var(--slate);font-weight:300;font-size:.95rem;margin-top:10px}
+
+  /* cards arrastáveis: mesma aparência do site + alça de arraste */
+  #edGrid .pcard{cursor:grab;user-select:none;-webkit-user-drag:none}
+  #edGrid .pcard:active{cursor:grabbing}
+  #edGrid .pcard img{pointer-events:none}
+  #edGrid .pcard.dragging{opacity:.35;transform:scale(.96)}
+  #edGrid .pcard.drop-before{box-shadow:-7px 0 0 -2px var(--ice),var(--shadow)}
+  #edGrid .pcard.drop-after{box-shadow:7px 0 0 -2px var(--ice),var(--shadow)}
+  .pos{position:absolute;top:10px;left:10px;z-index:3;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:.72rem;font-weight:600;color:#062033;background:var(--grad-ice)}
+  .moves{position:absolute;top:10px;right:10px;z-index:3;display:flex;gap:4px}
+  .moves button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(202,230,250,.35);background:rgba(7,11,18,.6);
+    color:var(--snow);font-size:.8rem;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s,color .2s}
+  .moves button:hover:not(:disabled){background:var(--ice);color:#062033}
+  .moves button:disabled{opacity:.25;cursor:default}
+
+  .bar{margin:30px auto 0;max-width:720px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;font:500 .9rem 'Sora',sans-serif;cursor:pointer;
+    border:1px solid var(--line);background:var(--frost-strong);color:var(--snow);transition:transform .2s,background .2s,border-color .2s}
+  .btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--ice)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.primary{background:var(--grad-ice);color:#062033;border-color:transparent}
+  .status{margin-top:18px;text-align:center;font-size:.86rem;color:var(--slate);min-height:1.4em}
+  .status.ok{color:#7CF0B5}
+  .status.err{color:#FF9C9C}
+  .help{max-width:720px;margin:34px auto 0;padding:18px 20px;border:1px solid var(--line-soft);border-radius:var(--r);
+    background:var(--frost);color:var(--slate);font-size:.82rem;line-height:1.6}
+  .help b{color:var(--ice-pale);font-weight:500}
+  .help ol{margin:6px 0 0 18px}
+</style>
+</head>
+<body>
+<div class="wrap" id="participacoes" style="max-width:1180px">
+  <div class="ed-head">
+    <div class="sec-tag">Editor do portfólio</div>
+    <h1>Ordem das <em>Grandes participações</em></h1>
+    <p>Arraste os cards (ou use as setas) para escolher a ordem. Esta prévia usa o mesmo visual do site.</p>
+  </div>
+
+  <div class="pgrid" id="edGrid"></div>
+
+  <div class="bar">
+    <button class="btn primary" id="btnSave" type="button" disabled>Salvar ordem no site</button>
+    <button class="btn" id="btnReset" type="button" disabled>Desfazer mudanças</button>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <div class="help">
+    <b>Como funciona</b>
+    <ol>
+      <li>Mude a ordem e clique em <b>Salvar ordem no site</b>.</li>
+      <li>Na primeira vez, o navegador pede para escolher um arquivo: escolha <b>dados.js</b>, na pasta do portfólio (D:\Portfolio\gabriel-arouca), e permita editar.</li>
+      <li>Depois de salvar, peça ao Claude para publicar. O site no ar só muda depois da publicação.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Os dados vêm do próprio site. -->
+<script src="../dados.js"></script>
+<script>
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const grid = document.getElementById('edGrid');
+const statusEl = document.getElementById('status');
+const btnSave = document.getElementById('btnSave');
+const btnReset = document.getElementById('btnReset');
+
+const original = participacoes.map(p => p.name);
+let order = original.slice();
+const byName = Object.fromEntries(participacoes.map(p => [p.name, p]));
+let fileHandle = null;
+
+const setStatus = (msg, kind = '') => { statusEl.textContent = msg; statusEl.className = 'status' + (kind ? ' ' + kind : ''); };
+const changed = () => order.join('|') !== original.join('|');
+
+function render(){
+  grid.innerHTML = order.map((name, i) => {
+    const p = byName[name], fixo = !p.id;
+    return `
+    <div class="pcard${fixo ? ' pcard-fixo' : ''}" draggable="true" data-name="${name}">
+      <img class="pcard-img" src="../${p.photo}" alt="${name}" width="450" height="600">
+      <span class="pcard-shade"></span>
+      <span class="pos">${i + 1}</span>
+      <span class="moves">
+        <button type="button" data-move="-1" aria-label="Mover ${name} para a esquerda" ${i === 0 ? 'disabled' : ''}>←</button>
+        <button type="button" data-move="1" aria-label="Mover ${name} para a direita" ${i === order.length - 1 ? 'disabled' : ''}>→</button>
+      </span>
+      <span class="pcard-meta">
+        <span class="pcard-kind">${fixo ? 'Cliente fixo' : 'Participação'}</span>
+        <span class="pcard-name">${name}</span>
+        <span class="pcard-info">${p.info}</span>
+      </span>
+    </div>`;
+  }).join('');
+  btnSave.disabled = !changed();
+  btnReset.disabled = !changed();
+}
+
+function move(name, to){
+  const from = order.indexOf(name);
+  order.splice(from, 1);
+  order.splice(to, 0, name);
+  render();
+  if (changed()) setStatus('Ordem alterada. Clique em "Salvar ordem no site" para gravar.');
+  else setStatus('');
+}
+
+// setas
+grid.addEventListener('click', e => {
+  const b = e.target.closest('button[data-move]');
+  if (!b) return;
+  const name = b.closest('.pcard').dataset.name;
+  move(name, order.indexOf(name) + Number(b.dataset.move));
+});
+
+// arrastar e soltar
+let dragName = null;
+const clearMarks = () => grid.querySelectorAll('.drop-before,.drop-after').forEach(c => c.classList.remove('drop-before', 'drop-after'));
+grid.addEventListener('dragstart', e => {
+  const card = e.target.closest('.pcard'); if (!card) return;
+  dragName = card.dataset.name; card.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragName);
+});
+grid.addEventListener('dragover', e => {
+  const card = e.target.closest('.pcard'); if (!card || !dragName) return;
+  e.preventDefault(); clearMarks();
+  if (card.dataset.name === dragName) return;
+  const r = card.getBoundingClientRect();
+  card.classList.add(e.clientX < r.left + r.width / 2 ? 'drop-before' : 'drop-after');
+});
+grid.addEventListener('drop', e => {
+  const card = e.target.closest('.pcard'); if (!card || !dragName) return;
+  e.preventDefault();
+  const after = card.classList.contains('drop-after');
+  clearMarks();
+  if (card.dataset.name === dragName) return;
+  const rest = order.filter(n => n !== dragName);
+  let to = rest.indexOf(card.dataset.name) + (after ? 1 : 0);
+  const name = dragName; dragName = null;
+  order = rest; order.splice(to, 0, name);
+  render();
+  setStatus(changed() ? 'Ordem alterada. Clique em "Salvar ordem no site" para gravar.' : '');
+});
+grid.addEventListener('dragend', () => { dragName = null; clearMarks(); grid.querySelectorAll('.dragging').forEach(c => c.classList.remove('dragging')); });
+
+btnReset.addEventListener('click', () => { order = original.slice(); render(); setStatus('Voltou para a ordem que está salva.'); });
+
+// Reordena as entradas de "const participacoes = [ ... ];" dentro do texto do dados.js.
+function reorderSource(src){
+  const start = src.indexOf('const participacoes = [');
+  if (start < 0) throw new Error('Não achei "const participacoes" nesse arquivo. Escolha o dados.js do portfólio.');
+  const open = src.indexOf('[', start) + 1;
+  const close = src.indexOf('\n];', open);
+  if (close < 0) throw new Error('Não achei o fim da lista de participações no dados.js.');
+  const body = src.slice(open, close);
+  // cada entrada começa numa linha "  {name:"...""
+  const parts = body.split(/\n(?=\s*\{name:")/);
+  const head = parts[0].trim().startsWith('{name:') ? '' : parts.shift();
+  const entries = {};
+  for (const part of parts){
+    const m = part.match(/\{name:"([^"]+)"/);
+    if (!m) throw new Error('Formato inesperado na lista de participações.');
+    entries[m[1]] = part.replace(/^\n/, '');
+  }
+  const names = Object.keys(entries);
+  if (names.length !== order.length || !order.every(n => n in entries))
+    throw new Error('A lista no dados.js mudou desde que esta página abriu. Recarregue a página e tente de novo.');
+  const newBody = head + '\n' + order.map(n => entries[n]).join('\n');
+  return src.slice(0, open) + newBody + src.slice(close);
+}
+
+btnSave.addEventListener('click', async () => {
+  if (!('showOpenFilePicker' in window)){
+    setStatus('Este navegador não deixa salvar arquivos. Abra esta página no Chrome ou no Edge.', 'err'); return;
+  }
+  try {
+    if (!fileHandle){
+      [fileHandle] = await window.showOpenFilePicker({
+        id:'portfolio-dados', startIn:'documents',
+        types:[{description:'dados.js do portfólio', accept:{'text/javascript':['.js']}}],
+      });
+    }
+    if (fileHandle.name !== 'dados.js'){
+      fileHandle = null; setStatus('Escolha o arquivo dados.js (na pasta do portfólio).', 'err'); return;
+    }
+    if ((await fileHandle.requestPermission({mode:'readwrite'})) !== 'granted'){
+      setStatus('Sem permissão para editar o dados.js. Tente de novo e clique em "Permitir".', 'err'); return;
+    }
+    const src = await (await fileHandle.getFile()).text();
+    const out = reorderSource(src);
+    const w = await fileHandle.createWritable();
+    await w.write(out); await w.close();
+    original.splice(0, original.length, ...order);
+    render();
+    setStatus('Ordem salva no dados.js. Agora é só pedir ao Claude para publicar.', 'ok');
+  } catch (err){
+    if (err && err.name === 'AbortError') { setStatus(''); return; }
+    setStatus(err.message || String(err), 'err');
+  }
+});
+
+render();
+</script>
+</body>
+</html>

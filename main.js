@@ -31,6 +31,26 @@ const favCard = f => {
   </a></div>`;
 };
 
+// Grandes participações: convidada abre o vídeo no YouTube; criador fixo leva ao bloco dele em Trabalhos.
+const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const pCard = p => {
+  const fixo = !p.id;
+  const attrs = fixo
+    ? `href="${p.link}" aria-label="Ver os trabalhos com ${p.name}"`
+    : `href="${ytWatch(p.id)}" target="_blank" rel="noopener" aria-label="Assistir ao vídeo com ${p.name} no YouTube"`;
+  return `
+  <a class="pcard${fixo ? ' pcard-fixo' : ''}" ${attrs}>
+    <img class="pcard-img" src="${p.photo}" alt="${p.name}" loading="lazy" width="450" height="600">
+    <span class="pcard-shade"></span>
+    ${fixo ? '' : `<span class="pcard-play">${ICON.play}</span>`}
+    <span class="pcard-meta">
+      <span class="pcard-kind">${fixo ? 'Cliente fixo' : 'Participação'}</span>
+      <span class="pcard-name">${p.name}</span>
+      <span class="pcard-info">${p.info}</span>
+    </span>
+  </a>`;
+};
+
 const influencerCard = p => `
   <a class="icard" href="${p.instagram}" target="_blank" rel="noopener">
     <div class="top">
@@ -91,7 +111,7 @@ const clientBlock = c => {
   const nFotos = (c.fotos || []).length;
   const count = `${String(total).padStart(2,'0')} vídeos${nFotos ? ` · ${String(nFotos).padStart(2,'0')} ${nFotos > 1 ? 'ensaios' : 'ensaio'}` : ''}`;
   return `
-  <div class="client reveal">
+  <div class="client reveal" id="cliente-${slug(c.name)}">
     <div class="client-bar"><h3>${c.name}<span>${c.role}</span></h3><div class="count">${count}</div></div>
     ${c.videos.length ? `<div class="grid">${c.videos.map(vcard).join('')}</div>` : ''}
     ${shortsBlock(c.shorts, c.shortsChannel)}
@@ -100,6 +120,11 @@ const clientBlock = c => {
 };
 
 /* ---------- render ---------- */
+$('pGrid').innerHTML = participacoes.map(pCard).join('');
+// Crédito das fotos de licença livre (exigido pela licença).
+const creditos = participacoes.filter(p => p.credito);
+$('pCredits').innerHTML = creditos.length ? 'Fotos: ' + creditos.map(p =>
+  `${p.name} por <a href="${p.credito.url}" target="_blank" rel="noopener">${p.credito.autor}</a> (${p.credito.licenca})`).join(' · ') + ', via Wikimedia Commons, recortadas.' : '';
 $('favs').innerHTML = favoritos.map(favCard).join('');
 $('infl').innerHTML = influencers.map(influencerCard).join('');
 $('clients').innerHTML = clients.map(clientBlock).join('');

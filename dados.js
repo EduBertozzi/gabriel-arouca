@@ -12,6 +12,20 @@ const whatsapp = {
   balao:{titulo:"Oi! Tudo bem?", texto:"Tem um vídeo em mente? Me chama no WhatsApp."},
 };
 
+// Grandes participações — uma linha logo depois da abertura.
+// Convidadas ("id" = vídeo do YouTube que abre ao clicar) e clientes fixos ("link" = bloco deles em Trabalhos).
+// "photo": retrato 3:4 (450×600) em img/participacoes/, só com a pessoa. "info" é a linha curta embaixo do nome.
+// "credito" (opcional): para foto de licença livre, ex. credito:{autor:"...", licenca:"CC BY 3.0", url:"..."}; aparece embaixo da linha.
+const participacoes = [
+  {name:"Adam Mitch",      photo:"img/participacoes/adam-mitch.webp",      link:"#cliente-adam-mitch",    info:"2 mi no Instagram"},
+  {name:"Blogueirinha",    photo:"img/participacoes/blogueirinha.webp",    id:"9pWC4b30EAc", info:"3 vídeos · 210 mil+"},
+  {name:"Pabllo Vittar",   photo:"img/participacoes/pabllo-vittar.webp",   id:"NWixyuXV6Ho", info:"444 mil views"},
+  {name:"Samara Checon",   photo:"img/participacoes/samara-checon.webp",   link:"#cliente-samara-checon", info:"485 mil no Instagram"},
+  {name:"Ana Hickmann",    photo:"img/participacoes/ana-hickmann.webp",    id:"mGQjCTRIamc", info:"447 mil views"},
+  {name:"Karen Bachini",   photo:"img/participacoes/karen-bachini.webp",   link:"#cliente-karen-bachini", info:"2,8 mi no YouTube"},
+  {name:"Camila Coutinho", photo:"img/participacoes/camila-coutinho.webp", id:"DlGQk4jcbvQ", info:"44 mil views"},
+];
+
 // Favoritos — vídeos do Instagram mostrados no topo.
 // "thumb" é a capa (arquivo na pasta img/).
 // Vídeo ainda não postado: use "video" (arquivo na pasta video/) no lugar de "url" e ele toca no próprio site.
