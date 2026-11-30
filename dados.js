@@ -9,9 +9,8 @@
 // Vídeo ainda não postado: use "video" (arquivo na pasta video/) no lugar de "url" e ele toca no próprio site.
 const favoritos = [
   { url:"https://www.instagram.com/reel/Df-ZWaiIUY7/", thumb:"img/samara-natal.webp", title:"A Árvore de Natal Fashinista", sub:"Samara Checon · Natal 2026" },
-  { video:"video/samara-filmes-de-natal.mp4", thumb:"img/samara-filmes-natal.webp", title:"Filmes de Natal para Maratonar", sub:"Samara Checon · Natal 2026" },
-  { url:"https://www.instagram.com/reel/DDstr2MpzZy/", thumb:"img/fav-01.webp", title:"A Oficina da Adam no TikTok Awards", sub:"Adam Mitch · 38 mil curtidas" },
   { url:"https://www.instagram.com/reel/DBAIUb9vKDq/", thumb:"img/fav-02.webp", title:"Burlesque no Halloween Sephora", sub:"Adam Mitch · 27 mil curtidas" },
+  { video:"video/samara-filmes-de-natal.mp4", thumb:"img/samara-filmes-natal.webp", title:"Filmes de Natal para Maratonar", sub:"Samara Checon · Natal 2026" },
   { url:"https://www.instagram.com/reel/C1mpaKSu8Mj/", thumb:"img/fav-03.webp", title:"Ainda dá tempo?", sub:"Adam Mitch · 11 mil curtidas" },
 ];
 
@@ -66,6 +65,18 @@ const clients = [
       {id:"2xhikow_ZIY", tag:"YouTube", title:"R$1748 nas Makes da Franciny Ehlke · super resenha"},
       {id:"N_ZFTdbPQ3g", tag:"YouTube", title:"Niina Secrets Neutrals: o bom, o ruim e o mais ou menos!"},
       {id:"ZiPSb9SEMLY", tag:"YouTube", title:"Bem Vindos ao Meu Novo Apartamento!"},
+      {id:"DlGQk4jcbvQ", tag:"YouTube", title:"Maquia e Fala com Camila Coutinho"},
+      {id:"mGQjCTRIamc", tag:"YouTube", title:"Maquia e Fala com Ana Hickmann"},
+      {id:"6Ff8xnEVaV0", tag:"YouTube", title:"R$1400 na Sephora... O que Dá pra Comprar?!"},
+      {id:"PdCyRF1aBVE", tag:"YouTube", title:"Maquiagem do Stranger Things? Testei Tudo!"},
+      {id:"zHFhN73wK_Q", tag:"YouTube", title:"Reagindo à Blogueirinha Provando Comida sem Mim"},
+      {id:"g1THObtEwPU", tag:"YouTube", title:"Comprei as Maquiagens da Tata Estaniecki"},
+      {id:"P31qfABNvzg", tag:"YouTube", title:"Coleção Completa da BT Marble · super resenha"},
+      {id:"4a7TOxcQWnQ", tag:"YouTube", title:"E a Coleção de Maquiagem da Bala 7Belo?!"},
+      {id:"_PaWR1dNVNs", tag:"YouTube", title:"Caro vs. Barato: a Batalha dos Pós Rosa"},
+      {id:"BOUvyrdWpjQ", tag:"YouTube", title:"Maquiagem pra Combinar com Meu Novo Cabelo"},
+      {id:"i3U_mqqmuPA", tag:"YouTube", title:"Avalanche de Lançamentos da 25 de Março"},
+      {id:"S0LHgqvQDeY", tag:"YouTube", title:"Testei as Novidades de Maquiagem Mais Pedidas"},
     ],
     shorts:[
       {id:"4iRkduSMJ70", title:"Meu Look Mais Lindo"},
@@ -87,6 +98,9 @@ const clients = [
       {url:"https://www.instagram.com/reel/Df-ZWaiIUY7/", thumb:"img/samara-natal.webp", title:"A Árvore de Natal Fashinista"},
       {video:"video/samara-filmes-de-natal.mp4", thumb:"img/samara-filmes-natal.webp", title:"Filmes de Natal para Maratonar"},
       {url:"https://www.instagram.com/reel/Ddok9L5o_Yt/", thumb:"img/samara-looks.webp", title:"Qual Look Mais Te Pegou?"},
+      {url:"https://www.instagram.com/reel/Ddl_SnhIprn/", thumb:"img/samara-amaram.webp", title:"Quem Sair Assim Me Marca!"},
+      {url:"https://www.instagram.com/reel/DdpPJvronNE/", thumb:"img/samara-unhas.webp", title:"A Batalha das Unhas"},
+      {url:"https://www.instagram.com/reel/Ddrr6zdIp1W/", thumb:"img/samara-parte-trabalho.webp", title:"A Parte que Dá Trabalho"},
     ],
     // Ensaios de fotos: aparecem em "Fotografia" como montes de fotos que abrem no visualizador.
     // A primeira foto da lista é a capa. "url" (opcional) mostra o botão "Ver no Instagram".
