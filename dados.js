@@ -4,6 +4,14 @@
    (o código depois de watch?v= ou /shorts/ no link).
    ========================================================= */
 
+// WhatsApp do botão flutuante. "numero" com DDI e DDD, só dígitos (ex.: "5511999998888").
+// Vazio: o botão leva para a seção de Contato.
+const whatsapp = {
+  numero:"5573991059210",
+  mensagem:"Oi, Gabriel! Vi seu portfólio e quero conversar sobre um projeto de vídeo.",
+  balao:{titulo:"Oi! Tudo bem?", texto:"Tem um vídeo em mente? Me chama no WhatsApp."},
+};
+
 // Favoritos — vídeos do Instagram mostrados no topo.
 // "thumb" é a capa (arquivo na pasta img/).
 // Vídeo ainda não postado: use "video" (arquivo na pasta video/) no lugar de "url" e ele toca no próprio site.

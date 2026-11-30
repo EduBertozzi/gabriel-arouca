@@ -381,3 +381,42 @@ document.addEventListener('click', e => {
     frame.style.setProperty('--rx', '0deg');
   });
 })();
+
+/* ---------- botão flutuante do WhatsApp: link + balão de conversa ---------- */
+(() => {
+  const btn = $('waBtn'), bubble = $('waBubble');
+  if (!btn || !bubble) return;
+  const cfg = typeof whatsapp !== 'undefined' ? whatsapp : {};
+  const num = String(cfg.numero || '').replace(/\D/g, '');
+  if (num) {
+    btn.href = `https://wa.me/${num}?text=${encodeURIComponent(cfg.mensagem || '')}`;
+    btn.target = '_blank'; btn.rel = 'noopener';
+  }
+  $('waTitle').textContent = (cfg.balao && cfg.balao.titulo) || 'Oi! Tudo bem?';
+  $('waText').textContent = (cfg.balao && cfg.balao.texto) || 'Me chama no WhatsApp.';
+
+  // O balão aparece uma vez por visita: depois de alguns segundos E depois que a pessoa começa a rolar.
+  const KEY = 'waBalaoVisto';
+  let seen = sessionStorage.getItem(KEY) === '1', timeOk = false, scrollOk = false, contactVisible = false;
+  const hide = () => bubble.classList.remove('show');
+  const maybeShow = () => {
+    if (seen || !timeOk || !scrollOk || contactVisible) return;
+    seen = true; sessionStorage.setItem(KEY, '1');
+    bubble.classList.add('show'); btn.classList.add('badge-on');
+  };
+  setTimeout(() => { timeOk = true; maybeShow(); }, 5000);
+  const onScroll = () => {
+    if (scrollY > innerHeight * .4) { scrollOk = true; maybeShow(); removeEventListener('scroll', onScroll); }
+  };
+  addEventListener('scroll', onScroll, {passive:true});
+
+  // Na seção de Contato o balão sai (o contato já está na tela).
+  const contato = $('contato');
+  if (contato && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => { contactVisible = e.isIntersecting; if (contactVisible) hide(); }, {threshold:.25}).observe(contato);
+  }
+
+  $('waClose').addEventListener('click', e => { e.stopPropagation(); hide(); });
+  bubble.addEventListener('click', () => btn.click());
+  btn.addEventListener('click', () => { hide(); btn.classList.remove('badge-on'); });
+})();
