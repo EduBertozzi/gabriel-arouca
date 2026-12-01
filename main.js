@@ -56,6 +56,8 @@ const sfx = (() => {
   const sounds = {
     hover:  () => hoverBuf ? sample(hoverBuf, .55) : tone(2200, .035, .022, 'triangle'),
     click:  () => clickBuf ? sample(clickBuf, .32) : tone(520, .09, .06, 'sine', 180),
+    // easter egg do crédito do desenvolvedor: quatro notas subindo
+    egg:    () => [1047, 1319, 1568, 2093].forEach((f, k) => setTimeout(() => tone(f, k === 3 ? .32 : .12, .05, 'triangle'), k * 75)),
     // falha digital: um trecho curto e aleatório do arquivo de som
     glitch: () => {
       if (!glitchBuf) return;
@@ -76,7 +78,7 @@ const sfx = (() => {
   btn.addEventListener('click', () => { const on = sfx.toggle(); btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Desligar som' : 'Ligar som'); });
   const hit = t => t && t.closest && t.closest('a,button');
   document.addEventListener('pointerover', e => { const a = hit(e.target); if (a && a !== hit(e.relatedTarget)) sfx.play('hover'); });
-  document.addEventListener('click', e => { const a = hit(e.target); if (a && a !== btn) sfx.play('click'); });
+  document.addEventListener('click', e => { const a = hit(e.target); if (a && a !== btn) sfx.play(a.classList.contains('dev-credit') ? 'egg' : 'click'); });
 })();
 
 /* ---------- cursor próprio (só com mouse) ---------- */
