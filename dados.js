@@ -1,5 +1,5 @@
 /* =========================================================
-   DADOS DO PORTFÓLIO — edite aqui
+   DADOS DO PORTFÓLIO: edite aqui
    Para trocar um vídeo do YouTube basta mudar o "id"
    (o código depois de watch?v= ou /shorts/ no link).
    ========================================================= */
@@ -12,7 +12,7 @@ const whatsapp = {
   balao:{titulo:"Oi! Tudo bem?", texto:"Tem um vídeo em mente? Me chama no WhatsApp."},
 };
 
-// Grandes participações — uma linha logo depois da abertura.
+// Grandes participações: uma linha logo depois da abertura.
 // Convidadas ("id" = vídeo do YouTube que abre ao clicar) e clientes fixos ("link" = bloco deles em Trabalhos).
 // "photo": retrato 3:4 (450×600) em img/participacoes/, só com a pessoa. "info" é a linha curta embaixo do nome.
 // "credito" (opcional): para foto de licença livre, ex. credito:{autor:"...", licenca:"CC BY 3.0", url:"..."}; aparece embaixo da linha.
@@ -26,7 +26,7 @@ const participacoes = [
   {name:"Camila Coutinho", photo:"img/participacoes/camila-coutinho.webp", id:"DlGQk4jcbvQ", info:"44 mil views"},
 ];
 
-// Favoritos — vídeos do Instagram mostrados no topo.
+// Favoritos: vídeos do Instagram mostrados no topo.
 // "thumb" é a capa (arquivo na pasta img/).
 // Vídeo ainda não postado: use "video" (arquivo na pasta video/) no lugar de "url" e ele toca no próprio site.
 // Prévia no hover: se existir um arquivo com o mesmo nome terminando em "-previa.mp4" (trecho curto e leve), ele é usado; senão toca o vídeo inteiro.
@@ -42,7 +42,7 @@ const favoritos = [
 const influencers = [
   { name:"Karen Bachini", handle:"@karenbachini", photo:"img/karen-bachini.webp", mono:"KB",
     instagram:"https://www.instagram.com/karenbachini/",
-    desc:"Pioneira do conteúdo de beleza no Brasil. Maquiagem, resenhas e dicas — e fundadora da marca própria Karen Bachini Beauty.",
+    desc:"Pioneira do conteúdo de beleza no Brasil. Maquiagem, resenhas e dicas, e fundadora da marca própria Karen Bachini Beauty.",
     stats:[{n:"2,8 mi",l:"YouTube"},{n:"1,4 mi",l:"Instagram"}] },
   { name:"Adam Mitch", handle:"@adammitch", photo:"img/adam-mitch.webp", mono:"AM",
     instagram:"https://www.instagram.com/adammitch/",
@@ -136,8 +136,8 @@ const clients = [
 ];
 
 // Projetos autorais: um vídeo em destaque + os demais em grade.
-const feature = {id:"X89Ewaanmh0", title:"If Nobody Cares — Official Music Video", sub:"Louis Nolasco · Direção, produção, gravação & edição"};
+const feature = {id:"X89Ewaanmh0", title:"If Nobody Cares | Official Music Video", sub:"Louis Nolasco · Direção, produção, gravação & edição"};
 const autorais = [
-  {id:"GoDb5Ptq83w", tag:"Live Performance", title:"Louis Nolasco — If Nobody Cares (Live)"},
-  {id:"exWbVHdPd-c", tag:"Lyric Video", title:"Louis Nolasco — If Nobody Cares (Lyric)"},
+  {id:"GoDb5Ptq83w", tag:"Live Performance", title:"Louis Nolasco | If Nobody Cares (Live)"},
+  {id:"exWbVHdPd-c", tag:"Lyric Video", title:"Louis Nolasco | If Nobody Cares (Lyric)"},
 ];

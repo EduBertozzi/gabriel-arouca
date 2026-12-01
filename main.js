@@ -482,11 +482,11 @@ if (motion && typeof Lenis !== 'undefined'){
 }
 const scrollToEl = el => lenis ? lenis.scrollTo(el, {duration:1.4}) : el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'});
 
-/* ---------- fundo: linhas de contorno que se movem ---------- */
+/* ---------- fundo: ondas de áudio que correm na horizontal ---------- */
 const topo = (() => {
   const c = $('topo'), ctx = c.getContext('2d');
-  const CELL = 22, FREQ = .0019, LEVELS = [-.42, -.3, -.18, -.06, .06, .18, .3, .42];
-  let W = 0, H = 0, cols = 0, rows = 0, dpr = 1, field = new Float32Array(0), color = 'rgba(236,232,223,.085)';
+  const GAP = 40, STEP = 7, AMP = 30;
+  let W = 0, H = 0, dpr = 1, color = 'rgba(236,232,223,.085)';
 
   // ruído de Perlin 3D
   const p = new Uint8Array(512);
@@ -510,39 +510,21 @@ const topo = (() => {
     dpr = Math.min(devicePixelRatio || 1, 1.5);
     W = innerWidth; H = innerHeight;
     c.width = W * dpr; c.height = H * dpr;
-    cols = Math.ceil(W / CELL) + 1; rows = Math.ceil(H / CELL) + 1;
-    field = new Float32Array(cols * rows);
   };
 
+  // cada linha é uma faixa de áudio: fica quase reta e ganha picos onde o "som" passa
   const draw = time => {
-    const z = time * .00004, oy = scrollY * .22;
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++)
-      field[j * cols + i] = noise(i * CELL * FREQ, (j * CELL + oy) * FREQ, z);
+    const z = time * .00007, oy = scrollY * .22, first = Math.floor(oy / GAP), shift = oy - first * GAP;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.strokeStyle = color; ctx.lineWidth = 1.1;
+    ctx.strokeStyle = color; ctx.lineWidth = 1.1; ctx.lineJoin = 'round';
     ctx.beginPath();
-    for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++){
-      const a = field[j * cols + i], b = field[j * cols + i + 1], d = field[(j + 1) * cols + i], cc = field[(j + 1) * cols + i + 1];
-      const lo = Math.min(a, b, cc, d), hi = Math.max(a, b, cc, d);
-      const x = i * CELL, y = j * CELL;
-      for (let l = 0; l < LEVELS.length; l++){
-        const L = LEVELS[l];
-        if (L < lo || L > hi) continue;
-        const k = (a > L ? 8 : 0) | (b > L ? 4 : 0) | (cc > L ? 2 : 0) | (d > L ? 1 : 0);
-        if (k === 0 || k === 15) continue;
-        const tx = x + CELL * (L - a) / (b - a), ry = y + CELL * (L - b) / (cc - b), bx = x + CELL * (L - d) / (cc - d), ly = y + CELL * (L - a) / (d - a);
-        const seg = (x1, y1, x2, y2) => { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); };
-        switch (k){
-          case 1: case 14: seg(x, ly, bx, y + CELL); break;
-          case 2: case 13: seg(bx, y + CELL, x + CELL, ry); break;
-          case 3: case 12: seg(x, ly, x + CELL, ry); break;
-          case 4: case 11: seg(tx, y, x + CELL, ry); break;
-          case 6: case 9:  seg(tx, y, bx, y + CELL); break;
-          case 7: case 8:  seg(x, ly, tx, y); break;
-          case 5:  seg(x, ly, tx, y); seg(bx, y + CELL, x + CELL, ry); break;
-          case 10: seg(tx, y, x + CELL, ry); seg(x, ly, bx, y + CELL); break;
-        }
+    for (let r = -2, n = Math.ceil(H / GAP) + 2; r <= n; r++){
+      const row = r + first, base = r * GAP - shift;
+      for (let x = -STEP; x <= W + STEP; x += STEP){
+        const e = Math.max(0, noise(x * .0014 - z * 3, row * .21, z) * 1.7 + .05), env = Math.min(1, e * e * 2.2);
+        const y = base + noise(x * .0011, row * .09, z) * 16 + noise(x * .026 + z * 16, row * .8, z * 2) * AMP * env;
+        x < 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
     }
     ctx.stroke();
@@ -841,16 +823,24 @@ function splitChars(el){
   gsap.set(['.bar', '.tag', '.hero-role', '.hero-mark'], {autoAlpha:0});
   lenis && lenis.stop();
   scrollTo(0, 0);
-  const markPaths = [...document.querySelectorAll('#loaderMark path')];
+  // a logo fica num grupo que cresce a partir do centro do play
+  const G = $('loaderG'), tri = $('loaderTri'), zoom = {k:1};
+  const s0 = Math.min(innerWidth * .5, 270) / 446.6;
+  const TX = innerWidth / 2 + (286.15 - 223.3) * s0, TY = innerHeight / 2 + (139.5 - 117) * s0;
+  const K = Math.hypot(Math.max(TX, innerWidth - TX), Math.max(TY, innerHeight - TY)) / (15.15 * s0) * 1.15;
+  const place = () => G.setAttribute('transform', `translate(${TX} ${TY}) scale(${s0 * zoom.k}) translate(-286.15 -139.5)`);
+  place(); G.style.visibility = 'visible';
+  const markPaths = [...document.querySelectorAll('#loaderMark .lm')];
   markPaths.forEach(p => { const l = p.getTotalLength(); gsap.set(p, {strokeDasharray:l, strokeDashoffset:l, fillOpacity:0}); });
   gsap.timeline({defaults:{ease:'power4.out'}})
-    // a logo se desenha pelo contorno, preenche e sai
+    // a logo se desenha pelo contorno e preenche; depois o play vira um furo que cresce e abre a tela
     .to(markPaths, {strokeDashoffset:0, duration:1.35, ease:'power2.inOut'})
     .to(markPaths, {fillOpacity:1, duration:.45, ease:'power2.out'}, '-=.2')
     .to('#loaderBar', {scaleX:1, duration:1.9, ease:'power2.inOut'}, 0)
-    .to('#loaderMark', {scale:.86, autoAlpha:0, duration:.45, ease:'power3.in', transformOrigin:'50% 50%'}, '+=.3')
-    .to(loader, {yPercent:-100, duration:1, ease:'expo.inOut', onComplete:() => { loader.classList.add('gone'); clearTimeout(failSafe); lenis && lenis.start(); }}, '+=.15')
-    .to('.portrait', {scale:1, autoAlpha:1, duration:1.6, ease:'expo.out'}, '-=.55')
+    .to(zoom, {k:.88, duration:.45, ease:'power2.inOut', onUpdate:place}, '+=.2')
+    .add(() => { tri.style.display = 'none'; loader.style.background = 'transparent'; $('loaderBar').style.display = 'none'; })
+    .to(zoom, {k:K, duration:1.15, ease:'expo.in', onUpdate:place, onComplete:() => { loader.classList.add('gone'); clearTimeout(failSafe); lenis && lenis.start(); }})
+    .to('.portrait', {scale:1, autoAlpha:1, duration:1.6, ease:'expo.out'}, '-=.5')
     .to([heroChars[0], heroChars[2]], {yPercent:0, duration:1.1, stagger:.04}, '<.1')
     .to([heroChars[1], heroChars[3]], {yPercent:0, duration:1.1, stagger:.04}, '<.12')
     .to(['.bar', '.hero-mark', '.tag', '.hero-role'], {autoAlpha:1, duration:.8, stagger:.08}, '<.5')
