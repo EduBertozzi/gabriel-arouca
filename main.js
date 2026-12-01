@@ -19,7 +19,8 @@ if (motion) gsap.registerPlugin(ScrollTrigger);
 
 /* ---------- som (sempre começa desligado; tudo sintetizado, sem arquivos) ---------- */
 const sfx = (() => {
-  let ctx = null, on = false, noiseBuf = null;
+  let ctx = null, on = false, noiseBuf = null, glitchBuf = null;
+  const GLITCH_PARTS = [0, 1.79, 3.95, 5.78, 9.78]; // início de cada variação dentro de sons/glitch.mp3
   const ensure = () => {
     if (!ctx){
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -29,6 +30,8 @@ const sfx = (() => {
       noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      // o som de falha é um arquivo, baixado só quando o som é ligado
+      fetch('sons/glitch.mp3').then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b, buf => { glitchBuf = buf; }, () => {})).catch(() => {});
     }
     if (ctx.state === 'suspended') ctx.resume();
     return true;
@@ -49,9 +52,16 @@ const sfx = (() => {
   const sounds = {
     hover:  () => tone(2200, .035, .022, 'triangle'),
     click:  () => tone(520, .09, .06, 'sine', 180),
-    // falha digital: uma rajada de estalos curtos, cada um num tom diferente
-    glitch: () => { for (let k = 0, n = 4 + Math.floor(Math.random() * 4); k < n; k++) setTimeout(() => {
-      Math.random() < .5 ? tone(180 + Math.random() * 2600, .022, .028, 'square') : noise(.02, .05, 4000 + Math.random() * 4000, 2); }, k * (18 + Math.random() * 22)); },
+    // falha digital: um trecho curto e aleatório do arquivo de som
+    glitch: () => {
+      if (!glitchBuf) return;
+      const t = ctx.currentTime, s = ctx.createBufferSource(), g = ctx.createGain(), dur = .26 + Math.random() * .16;
+      const start = Math.min(glitchBuf.duration - dur, GLITCH_PARTS[Math.floor(Math.random() * GLITCH_PARTS.length)] + Math.random() * .9);
+      s.buffer = glitchBuf;
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.2, t + .012);
+      g.gain.setValueAtTime(.2, t + dur - .06); g.gain.linearRampToValueAtTime(.0001, t + dur);
+      s.connect(g); g.connect(ctx.destination); s.start(t, start, dur + .02);
+    },
     open:   () => noise(.35, .05, 900, .5),
   };
   const play = name => { if (on && ensure() && sounds[name]) sounds[name](); };
