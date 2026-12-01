@@ -19,7 +19,7 @@ if (motion) gsap.registerPlugin(ScrollTrigger);
 
 /* ---------- som (sempre começa desligado; tudo sintetizado, sem arquivos) ---------- */
 const sfx = (() => {
-  let ctx = null, on = false, noiseBuf = null, glitchBuf = null;
+  let ctx = null, on = false, noiseBuf = null, glitchBuf = null, hoverBuf = null;
   const GLITCH_PARTS = [0, 1.79, 3.95, 5.78, 9.78]; // início de cada variação dentro de sons/glitch.mp3
   const ensure = () => {
     if (!ctx){
@@ -31,7 +31,9 @@ const sfx = (() => {
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
       // o som de falha é um arquivo, baixado só quando o som é ligado
-      fetch('sons/glitch.mp3').then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b, buf => { glitchBuf = buf; }, () => {})).catch(() => {});
+      const load = (src, set) => fetch(src).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b, set, () => {})).catch(() => {});
+      load('sons/glitch.mp3', buf => { glitchBuf = buf; });
+      load('sons/hover.mp3', buf => { hoverBuf = buf; });
     }
     if (ctx.state === 'suspended') ctx.resume();
     return true;
@@ -50,7 +52,11 @@ const sfx = (() => {
     s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(t); s.stop(t + dur + .02);
   };
   const sounds = {
-    hover:  () => tone(2200, .035, .022, 'triangle'),
+    hover:  () => {
+      if (!hoverBuf) return tone(2200, .035, .022, 'triangle');
+      const s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = hoverBuf; g.gain.value = .55; s.connect(g); g.connect(ctx.destination); s.start();
+    },
     click:  () => tone(520, .09, .06, 'sine', 180),
     // falha digital: um trecho curto e aleatório do arquivo de som
     glitch: () => {
