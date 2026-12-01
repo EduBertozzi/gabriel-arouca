@@ -17,6 +17,94 @@ const canHover = matchMedia('(hover:hover)').matches;
 const motion = !reduce && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
 if (motion) gsap.registerPlugin(ScrollTrigger);
 
+/* ---------- som (sempre começa desligado; tudo sintetizado, sem arquivos) ---------- */
+const sfx = (() => {
+  let ctx = null, on = false, noiseBuf = null;
+  const ensure = () => {
+    if (!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      const n = Math.floor(ctx.sampleRate * .4);
+      noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return true;
+  };
+  const tone = (f, dur, vol, type, f2) => {
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + .02);
+  };
+  const noise = (dur, vol, freq, q) => {
+    const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(t); s.stop(t + dur + .02);
+  };
+  const sounds = {
+    hover:  () => tone(2200, .035, .022, 'triangle'),
+    click:  () => tone(520, .09, .06, 'sine', 180),
+    // falha digital: uma rajada de estalos curtos, cada um num tom diferente
+    glitch: () => { for (let k = 0, n = 4 + Math.floor(Math.random() * 4); k < n; k++) setTimeout(() => {
+      Math.random() < .5 ? tone(180 + Math.random() * 2600, .022, .028, 'square') : noise(.02, .05, 4000 + Math.random() * 4000, 2); }, k * (18 + Math.random() * 22)); },
+    open:   () => noise(.35, .05, 900, .5),
+  };
+  const play = name => { if (on && ensure() && sounds[name]) sounds[name](); };
+  return {play, toggle(){ on = !on; if (on){ ensure(); play('click'); } return on; }};
+})();
+(() => {
+  const btn = $('sndBtn');
+  if (!btn) return;
+  btn.addEventListener('click', () => { const on = sfx.toggle(); btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Desligar som' : 'Ligar som'); });
+  const hit = t => t && t.closest && t.closest('a,button');
+  document.addEventListener('pointerover', e => { const a = hit(e.target); if (a && a !== hit(e.relatedTarget)) sfx.play('hover'); });
+  document.addEventListener('click', e => { const a = hit(e.target); if (a && a !== btn) sfx.play(a.id === 'menuBtn' ? 'open' : 'click'); });
+})();
+
+/* ---------- cursor próprio (só com mouse) ---------- */
+(() => {
+  if (!canHover || reduce || !matchMedia('(pointer:fine)').matches) return;
+  const el = document.createElement('div'); el.className = 'cur'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i></i>';
+  document.body.append(el);
+  let x = 0, y = 0, tx = 0, ty = 0, raf = 0, shown = false, mode = '';
+  const tick = () => {
+    x += (tx - x) * .3; y += (ty - y) * .3;
+    el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > .1 ? requestAnimationFrame(tick) : 0;
+  };
+  const VIDEO = '.vcard,.short-card,.feature a,.fcard';
+  const state = t => {
+    let next = '';
+    if (t && t.closest){
+      if (t.closest('iframe')) next = 'out';
+      else {
+        if (t.closest(VIDEO)) next = 'video';
+        else if (t.closest('a,button,[role="button"],.gal-dots i,.wa-bubble')) next = 'link';
+      }
+    }
+    if (next === mode) return;
+    if (mode) el.classList.remove(mode);
+    if (next) el.classList.add(next);
+    mode = next;
+  };
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    tx = e.clientX; ty = e.clientY;
+    if (!shown){ shown = true; x = tx; y = ty; document.documentElement.classList.add('has-cur'); }
+    state(e.target);
+    if (!raf) raf = requestAnimationFrame(tick);
+  }, {passive:true});
+  addEventListener('pointerover', e => { if (e.pointerType === 'mouse') state(e.target); }, {passive:true});
+  addEventListener('pointerdown', () => el.classList.add('down'));
+  addEventListener('pointerup', () => el.classList.remove('down'));
+  document.documentElement.addEventListener('mouseleave', () => state({closest:s => s === 'iframe'}));
+})();
+
 /* ---------- templates ---------- */
 const vcard = (v, i = 0) => `
   <a class="vcard${i >= VIDEOS_VISIBLE ? ' v-extra' : ''}" href="${ytWatch(v.id)}" target="_blank" rel="noopener" aria-label="Assistir ${v.title} no YouTube">
@@ -787,7 +875,7 @@ function splitChars(el){
       if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
       if (started && now > nextGlitch){ glitchUntil = now + 140 + Math.random() * 200; nextGlitch = now + (Math.random() < .25 ? 420 : 2400 + Math.random() * 3600); }
       const gOn = now < glitchUntil;
-      if (gOn !== glitching){ glitching = gOn; hero.classList.toggle('glitching', gOn); }
+      if (gOn !== glitching){ glitching = gOn; hero.classList.toggle('glitching', gOn); if (gOn && scrollY < innerHeight * .6) sfx.play('glitch'); }
       gl.uniform2f(U.uMouse, cur.mx, cur.my);
       gl.uniform3f(U.uReveal, cur.x / b.width, 1 - cur.y / b.height, cur.r / b.height);
       gl.uniform1f(U.uAspect, b.width / b.height);
@@ -976,7 +1064,14 @@ function splitChars(el){
     gsap.from(splitWords(el), {yPercent:125, duration:1.1, ease:'power4.out', stagger:.07, scrollTrigger:{trigger:el, start:'top 90%', once:true}});
   });
   document.querySelectorAll('.contact [data-chars]').forEach(el => {
-    gsap.from(splitChars(el), {yPercent:125, duration:1, ease:'power4.out', stagger:.03, scrollTrigger:{trigger:el, start:'top 96%', once:true}});
+    const chars = splitChars(el);
+    gsap.from(chars, {yPercent:125, duration:1, ease:'power4.out', stagger:.03, scrollTrigger:{trigger:el, start:'top 96%', once:true}});
+    if (!el.classList.contains('foot-name')) return;
+    // nome do rodapé: de tempos em tempos uma onda troca cada letra pela cópia que vem de baixo
+    chars.forEach(i => i.dataset.c = i.textContent);
+    const wave = gsap.timeline({paused:true, repeat:-1, repeatDelay:2.4, delay:2})
+      .fromTo(chars, {yPercent:0}, {yPercent:-140, duration:.9, ease:'expo.inOut', stagger:.045, immediateRender:false});
+    ScrollTrigger.create({trigger:el, start:'top 96%', onToggle:s => s.isActive ? wave.play() : wave.pause()});
   });
   document.querySelectorAll('[data-rise]').forEach(el => {
     gsap.from(el, {y:44, autoAlpha:0, duration:1, ease:'power3.out', scrollTrigger:{trigger:el, start:'top 94%', once:true}});
@@ -1018,5 +1113,7 @@ function splitChars(el){
 
   // medidas mudam quando fontes e capas terminam de carregar
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
-  addEventListener('load', () => ScrollTrigger.refresh());
+  // os gatilhos são criados fora da ordem da página; ordenar antes de medir faz os de baixo contarem as seções fixadas
+  ScrollTrigger.sort();
+  addEventListener('load', () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });
 })();
