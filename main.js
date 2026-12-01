@@ -570,7 +570,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && vbox.class
     const fab = $('fabWa'), sync = () => fab.classList.toggle('off', contactVisible || heroVisible);
     new IntersectionObserver(([e]) => { contactVisible = e.isIntersecting; if (contactVisible) hide(); sync(); }, {threshold:.25}).observe(contato);
     // no hero o botão não aparece: só entra depois que o retrato sai da tela
-    new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; sync(); }, {threshold:.12}).observe($('inicio'));
+    new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; sync(); document.body.classList.toggle('past-hero', !heroVisible); }, {threshold:.12}).observe($('inicio'));
   }
 
   $('waClose').addEventListener('click', e => { e.stopPropagation(); hide(); });
@@ -892,7 +892,8 @@ function splitChars(el){
     if (idle){
       // sem cursor: a cabeça oscila devagar e a varredura desce pelo retrato
       to.mx = .6 * Math.sin(t * .55); to.my = .4 * Math.sin(t * .4 + 1);
-      to.r = gl ? 0 : (started ? Math.max(120, b.height * .17) : 0);
+      // no celular não há cursor: a lente cyberpunk passeia sozinha pelo rosto
+      to.r = gl ? (canHover || !started ? 0 : Math.max(64, b.height * .095)) : (started ? Math.max(120, b.height * .17) : 0);
       to.x = b.width * (.483 + .09 * Math.sin(t * .7)); to.y = b.height * (.33 + .07 * Math.sin(t * 1.1 + 1));
       to.scan = started ? 1 : 0;
     } else to.scan = 0;
