@@ -999,6 +999,10 @@ function splitChars(el){
     });
   });
 
+  // a foto de cada participação ganha cor enquanto passa pela faixa central da tela
+  const litIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lit', e.isIntersecting)), {rootMargin:'0px -38% 0px -38%'});
+  document.querySelectorAll('#pGrid .pcard').forEach(c => litIO.observe(c));
+
   // clipe em destaque: abre até ocupar a tela
   gsap.fromTo('.feature a', {clipPath:'inset(14% 24% 14% 24%)'}, {clipPath:'inset(0% 0% 0% 0%)', ease:'none',
     scrollTrigger:{trigger:'.feature', start:'top 92%', end:'top 12%', scrub:true}});
