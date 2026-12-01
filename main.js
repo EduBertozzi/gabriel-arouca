@@ -66,7 +66,6 @@ const sfx = (() => {
       g.gain.setValueAtTime(.09, t + dur - .06); g.gain.linearRampToValueAtTime(.0001, t + dur);
       s.connect(g); g.connect(ctx.destination); s.start(t, start, dur + .02);
     },
-    open:   () => noise(.35, .05, 900, .5),
   };
   const play = name => { if (on && ensure() && sounds[name]) sounds[name](); };
   return {play, toggle(){ on = !on; if (on){ ensure(); play('click'); } return on; }};
@@ -77,7 +76,7 @@ const sfx = (() => {
   btn.addEventListener('click', () => { const on = sfx.toggle(); btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Desligar som' : 'Ligar som'); });
   const hit = t => t && t.closest && t.closest('a,button');
   document.addEventListener('pointerover', e => { const a = hit(e.target); if (a && a !== hit(e.relatedTarget)) sfx.play('hover'); });
-  document.addEventListener('click', e => { const a = hit(e.target); if (a && a !== btn) sfx.play(a.id === 'menuBtn' ? 'open' : 'click'); });
+  document.addEventListener('click', e => { const a = hit(e.target); if (a && a !== btn) sfx.play('click'); });
 })();
 
 /* ---------- cursor próprio (só com mouse) ---------- */
