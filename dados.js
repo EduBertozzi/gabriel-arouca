@@ -29,10 +29,11 @@ const participacoes = [
 // Favoritos — vídeos do Instagram mostrados no topo.
 // "thumb" é a capa (arquivo na pasta img/).
 // Vídeo ainda não postado: use "video" (arquivo na pasta video/) no lugar de "url" e ele toca no próprio site.
+// Prévia no hover: se existir um arquivo com o mesmo nome terminando em "-previa.mp4" (trecho curto e leve), ele é usado; senão toca o vídeo inteiro.
 const favoritos = [
   { url:"https://www.instagram.com/reel/Df-ZWaiIUY7/", thumb:"img/samara-natal.webp", title:"A Árvore de Natal Fashinista", sub:"Samara Checon · Natal 2026" },
   { url:"https://www.instagram.com/reel/DBAIUb9vKDq/", thumb:"img/fav-02.webp", title:"Burlesque no Halloween Sephora", sub:"Adam Mitch · 27 mil curtidas" },
-  { video:"video/samara-filmes-de-natal.mp4", thumb:"img/samara-filmes-natal.webp", title:"Filmes de Natal para Maratonar", sub:"Samara Checon · Natal 2026" },
+  { video:"video/samara-filmes-de-natal-web.mp4", thumb:"img/samara-filmes-natal.webp", title:"Filmes de Natal para Maratonar", sub:"Samara Checon · Natal 2026" },
   { url:"https://www.instagram.com/reel/C1mpaKSu8Mj/", thumb:"img/fav-03.webp", title:"Ainda dá tempo?", sub:"Adam Mitch · 11 mil curtidas" },
 ];
 
@@ -118,7 +119,7 @@ const clients = [
     videos:[],
     shorts:[
       {url:"https://www.instagram.com/reel/Df-ZWaiIUY7/", thumb:"img/samara-natal.webp", title:"A Árvore de Natal Fashinista"},
-      {video:"video/samara-filmes-de-natal.mp4", thumb:"img/samara-filmes-natal.webp", title:"Filmes de Natal para Maratonar"},
+      {video:"video/samara-filmes-de-natal-web.mp4", thumb:"img/samara-filmes-natal.webp", title:"Filmes de Natal para Maratonar"},
       {url:"https://www.instagram.com/reel/Ddok9L5o_Yt/", thumb:"img/samara-looks.webp", title:"Qual Look Mais Te Pegou?"},
       {url:"https://www.instagram.com/reel/Ddl_SnhIprn/", thumb:"img/samara-amaram.webp", title:"Quem Sair Assim Me Marca!"},
       {url:"https://www.instagram.com/reel/DdpPJvronNE/", thumb:"img/samara-unhas.webp", title:"A Batalha das Unhas"},
