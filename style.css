@@ -571,6 +571,9 @@ footer{margin-top:16vh;padding-bottom:22px}
   .pcard{height:auto;width:58vw;aspect-ratio:auto;margin-top:calc(var(--y)*.25svh)}
   .ht-end{padding-right:var(--pad)}
   .htrack.ht-on .ht-track{align-items:center}
+  .htrack.ht-sticky .ht-pin{position:sticky;top:0}
+  /* no celular as fotos já vêm coloridas: o filtro de preto e branco pesa na rolagem por toque */
+  .pcard-ph img{filter:none;transition:none;transform:none}
   .htrack.ht-on .pcard{margin-top:calc(var(--y)*.6svh - 4svh)}
   .htrack:not(.ht-on){padding:11vh 0 6vh}
   .htrack:not(.ht-on) .ht-pin{height:auto;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:var(--pad)}

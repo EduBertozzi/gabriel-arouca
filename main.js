@@ -609,7 +609,8 @@ const scrollToEl = el => lenis ? lenis.scrollTo(el, {duration:1.4}) : el.scrollI
 /* ---------- fundo: retícula de pontos que pulsa ---------- */
 const topo = (() => {
   const c = $('topo'), ctx = c.getContext('2d');
-  const GAP = 22, FREQ = .0021, RMAX = 4.2;
+  const SMALL = innerWidth < 821; // no celular a malha é mais aberta e redesenha menos vezes
+  const GAP = SMALL ? 30 : 22, FREQ = .0021, RMAX = SMALL ? 5 : 4.2;
   let W = 0, H = 0, dpr = 1, color = 'rgba(236,232,223,.085)';
 
   // ruído de Perlin 3D
@@ -659,7 +660,8 @@ const topo = (() => {
   if (reduce){ draw(0); addEventListener('scroll', () => draw(0), {passive:true}); }
   else {
     let frame = 0;
-    const loop = t => { if (!document.hidden && (frame++ & 1) === 0) draw(t); requestAnimationFrame(loop); };
+    const every = SMALL ? 3 : 2;
+    const loop = t => { if (!document.hidden && (frame++ % every) === 0) draw(t); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
   return {setColor: v => { color = v; if (reduce) draw(0); }};
@@ -1136,7 +1138,7 @@ function splitChars(el){
 
   // participações: a rolagem vertical vira horizontal
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 1px)', () => {
+  mm.add('(min-width: 821px)', () => {
     const track = $('pGrid'), sec = $('participacoes');
     sec.classList.add('ht-on');
     const dist = () => Math.max(0, track.scrollWidth - innerWidth);
@@ -1147,6 +1149,19 @@ function splitChars(el){
         scrollTrigger:{trigger:card, containerAnimation:tw, start:'left right', end:'right left', scrub:true}});
     });
     return () => sec.classList.remove('ht-on');
+  });
+  // celular: a tela fica presa por CSS (position:sticky), que o próprio navegador resolve sem engasgar;
+  // o script só desliza o trilho. Sem efeitos extras por cartão, para ficar leve no toque.
+  mm.add('(max-width: 820px)', () => {
+    const track = $('pGrid'), sec = $('participacoes'), pin = sec.querySelector('.ht-pin');
+    sec.classList.add('ht-on', 'ht-sticky');
+    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+    const size = () => { sec.style.height = (pin.offsetHeight + dist()) + 'px'; };
+    size();
+    ScrollTrigger.addEventListener('refreshInit', size);
+    gsap.to(track, {x:() => -dist(), ease:'none', force3D:true,
+      scrollTrigger:{trigger:sec, start:'top top', end:() => '+=' + dist(), scrub:true, invalidateOnRefresh:true}});
+    return () => { ScrollTrigger.removeEventListener('refreshInit', size); sec.style.height = ''; sec.classList.remove('ht-on', 'ht-sticky'); };
   });
 
   // a foto de cada participação ganha cor enquanto passa pela faixa central da tela
