@@ -700,7 +700,15 @@ function splitChars(el){
       c = (c - .5)*1.28 + .5;
       c *= .74 + .26*step(.5, fract(gl_FragCoord.y*.25));
       vec3 col = mix(base, c, m);
-      col += vec3(.1, .9, 1.)*uScan*(1. - smoothstep(.0, .0035, abs(v.y - uBand - .085)))*.9;
+      // varredura com detalhe: linha principal com brilho, filete vermelho à frente, tracejado atrás e dados piscando dentro da faixa
+      vec3 cy = vec3(.1, .9, 1.);
+      float lead = v.y - (uBand - .085), trail = v.y - (uBand + .085);
+      col += cy*uScan*(1. - smoothstep(.0, .0032, abs(lead)));
+      col += cy*uScan*exp(-abs(lead)*75.)*.3;
+      col += vec3(1., .18, .27)*uScan*(1. - smoothstep(.0, .0016, abs(lead + .013)))*.85;
+      col += cy*uScan*(1. - smoothstep(.0, .002, abs(trail)))*step(.5, fract(v.x*34. + uTime*1.6))*.7;
+      float cell = rnd(floor(v.x*64.)*1.37 + floor(v.y*128.)*7.13 + floor(uTime*12.)*3.7);
+      col += mix(cy, vec3(1.), .4)*band*step(.95, cell)*.75;
       gl_FragColor = vec4(clamp(col, 0., 1.)*a, a);
     }`;
 
@@ -800,7 +808,7 @@ function splitChars(el){
     if (e.clientX === lx && e.clientY === ly) return;
     lx = e.clientX; ly = e.clientY;
     const b = portrait.getBoundingClientRect();
-    to.x = e.clientX - b.left; to.y = e.clientY - b.top; to.r = Math.max(120, b.height * .2);
+    to.x = e.clientX - b.left; to.y = e.clientY - b.top; to.r = Math.max(84, b.height * .135);
     to.mx = (e.clientX / innerWidth - .5) * 2; to.my = (e.clientY / innerHeight - .5) * 2;
     lastMove = performance.now();
     kick();

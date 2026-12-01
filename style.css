@@ -185,12 +185,12 @@ body.menu-on .bar .btn:not(.sq){background:var(--red);color:var(--ink)}
     linear-gradient(currentColor,currentColor) 0 100%/22px 2px,linear-gradient(currentColor,currentColor) 0 100%/2px 22px,
     linear-gradient(currentColor,currentColor) 100% 100%/22px 2px,linear-gradient(currentColor,currentColor) 100% 100%/2px 22px;
   background-repeat:no-repeat}
-.hud-t{position:absolute;font:500 .62rem/1 'Geist Mono',monospace;letter-spacing:.1em;white-space:nowrap}
-.hud-t.rec{left:12px;top:12px;color:#fff;display:flex;align-items:center;gap:6px}
+.hud-t{position:absolute;font:500 .54rem/1 'Geist Mono',monospace;letter-spacing:.06em;white-space:nowrap}
+.hud-t.rec{left:9px;top:9px;color:#fff;display:flex;align-items:center;gap:4px}
 .hud-t.rec b{width:7px;height:7px;border-radius:50%;background:var(--red);animation:blink 1s steps(2) infinite}
-.hud-t.tc{right:12px;top:12px;font-variant-numeric:tabular-nums}
-.hud-t.id{left:12px;bottom:12px}
-.hud-t.fx{right:12px;bottom:12px}
+.hud-t.tc{right:9px;top:9px;font-variant-numeric:tabular-nums}
+.hud-t.id{display:none}
+.hud-t.fx{right:9px;bottom:9px}
 @keyframes blink{50%{opacity:0}}
 
 .tag{position:absolute;z-index:5;left:var(--pad);bottom:26px;width:200px;padding:14px 14px 16px;background:var(--card);
