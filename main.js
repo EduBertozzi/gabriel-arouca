@@ -58,8 +58,8 @@ const sfx = (() => {
       const t = ctx.currentTime, s = ctx.createBufferSource(), g = ctx.createGain(), dur = .26 + Math.random() * .16;
       const start = Math.min(glitchBuf.duration - dur, GLITCH_PARTS[Math.floor(Math.random() * GLITCH_PARTS.length)] + Math.random() * .9);
       s.buffer = glitchBuf;
-      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.2, t + .012);
-      g.gain.setValueAtTime(.2, t + dur - .06); g.gain.linearRampToValueAtTime(.0001, t + dur);
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.09, t + .012);
+      g.gain.setValueAtTime(.09, t + dur - .06); g.gain.linearRampToValueAtTime(.0001, t + dur);
       s.connect(g); g.connect(ctx.destination); s.start(t, start, dur + .02);
     },
     open:   () => noise(.35, .05, 900, .5),
