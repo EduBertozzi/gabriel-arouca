@@ -342,8 +342,9 @@ body.menu-on .bar .btn:not(.sq){background:var(--red);color:var(--ink)}
 .play svg{width:20px;height:20px;fill:currentColor}
 .vttl{display:block;margin-top:12px;font-stretch:80%;font-weight:700;font-size:1.02rem;line-height:1.15;text-transform:uppercase}
 @media (hover:hover){.vcard:hover .vthumb-in img,.short-card:hover img{transform:scale(1.07);filter:none}.vcard:hover .play,.short-card:hover .play,.feature a:hover .play{transform:scale(1)}}
-.v-extra,.short-extra{display:none}
-.tgl.open .v-extra,.tgl.open .short-extra{display:block}
+/* itens além do limite ficam ocultos até clicar em "ver mais" (seletor duplo para vencer o display dos cartões) */
+.vcard.v-extra,.short-card.short-extra{display:none}
+.tgl.open .vcard.v-extra,.tgl.open .short-card.short-extra{display:block}
 .sub-title{display:block;margin:8vh 0 18px;color:var(--mute)}
 .c-main>.sub-title:first-child{margin-top:0}
 .vstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--pad)}
