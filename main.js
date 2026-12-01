@@ -550,14 +550,18 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && vbox.class
   };
   setTimeout(() => { timeOk = true; maybeShow(); }, 5000);
   const onScroll = () => {
-    if (scrollY > innerHeight * .4) { scrollOk = true; maybeShow(); removeEventListener('scroll', onScroll); }
+    if (scrollY > innerHeight * 1.1) { scrollOk = true; maybeShow(); removeEventListener('scroll', onScroll); }
   };
   addEventListener('scroll', onScroll, {passive:true});
 
-  // Na seção de Contato o botão e o balão saem (o WhatsApp já está na tela, em tamanho grande).
+  // No hero e na seção de Contato o botão e o balão saem (o WhatsApp já está na tela, em tamanho grande).
   const contato = $('contato');
   if (contato && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => { contactVisible = e.isIntersecting; if (contactVisible) hide(); $('fabWa').classList.toggle('off', contactVisible); }, {threshold:.25}).observe(contato);
+    let heroVisible = true;
+    const fab = $('fabWa'), sync = () => fab.classList.toggle('off', contactVisible || heroVisible);
+    new IntersectionObserver(([e]) => { contactVisible = e.isIntersecting; if (contactVisible) hide(); sync(); }, {threshold:.25}).observe(contato);
+    // no hero o botão não aparece: só entra depois que o retrato sai da tela
+    new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; sync(); }, {threshold:.12}).observe($('inicio'));
   }
 
   $('waClose').addEventListener('click', e => { e.stopPropagation(); hide(); });
