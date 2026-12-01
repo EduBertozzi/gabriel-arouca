@@ -12,6 +12,17 @@ const whatsapp = {
   balao:{titulo:"Oi! Tudo bem?", texto:"Tem um vídeo em mente? Me chama no WhatsApp."},
 };
 
+// Fotos da seção Sobre: duas por bloco de texto, na ordem (Quem sou, Processo, Formação).
+// Em cada bloco, a primeira é a foto grande e a segunda é a pequena. "data" é a legenda acima da foto.
+const fotosSobre = [
+  {foto:"img/gabriel/ig-08.jpg", data:"Abr 2026"},
+  {foto:"img/gabriel/ig-01.jpg", data:"Set 2026"},
+  {foto:"img/gabriel-sobre.webp", data:"Ensaio"},
+  {foto:"img/gabriel/ig-11.jpg", data:"2026"},
+  {foto:"img/gabriel/ig-10.jpg", data:"Dez 2025"},
+  {foto:"img/gabriel/ig-09.jpg", data:"No palco"},
+];
+
 // Grandes participações: uma linha logo depois da abertura.
 // Convidadas ("id" = vídeo do YouTube que abre ao clicar) e clientes fixos ("link" = bloco deles em Trabalhos).
 // "photo": retrato 3:4 (450×600) em img/participacoes/, só com a pessoa. "info" é a linha curta embaixo do nome.

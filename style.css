@@ -557,14 +557,20 @@ footer{margin-top:16vh;padding-bottom:22px}
   .bp-a,.beat:nth-child(2) .bp-a{grid-column:1/5}
   .bp-b,.beat:nth-child(2) .bp-b{grid-column:5/7}
   .skills{grid-template-columns:1fr;margin-top:12vh;gap:26px}
-  /* trilho vira rolagem lateral nativa */
-  .htrack{padding:11vh 0 6vh}
-  .ht-pin{height:auto;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:var(--pad)}
-  .ht-pin::-webkit-scrollbar{display:none}
-  .ht-track{height:auto;gap:22px;align-items:flex-start;padding:0 var(--pad)}
-  .ht-intro{width:82vw;align-self:flex-start;scroll-snap-align:start}
-  .pcard{height:auto;width:58vw;aspect-ratio:auto;margin-top:calc(var(--y)*.25svh);scroll-snap-align:center}
+  /* trilho no celular: com as animações ligadas ele fica fixo e a rolagem vertical move os cartões (igual ao computador);
+     sem elas vira rolagem lateral nativa */
+  .ht-track{gap:22px;padding:0 var(--pad)}
+  .ht-intro{width:82vw}
+  .pcard{height:auto;width:58vw;aspect-ratio:auto;margin-top:calc(var(--y)*.25svh)}
   .ht-end{padding-right:var(--pad)}
+  .htrack.ht-on .ht-track{align-items:center}
+  .htrack.ht-on .pcard{margin-top:calc(var(--y)*.6svh - 4svh)}
+  .htrack:not(.ht-on){padding:11vh 0 6vh}
+  .htrack:not(.ht-on) .ht-pin{height:auto;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:var(--pad)}
+  .htrack:not(.ht-on) .ht-pin::-webkit-scrollbar{display:none}
+  .htrack:not(.ht-on) .ht-track{height:auto;align-items:flex-start}
+  .htrack:not(.ht-on) .ht-intro{align-self:flex-start;scroll-snap-align:start}
+  .htrack:not(.ht-on) .pcard{scroll-snap-align:center}
   .fan{display:flex;gap:14px;height:auto;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scroll-padding-left:var(--pad)}
   .fan::-webkit-scrollbar{display:none}
   .fcard{position:relative;left:auto;top:auto;margin:0;flex:none;width:64vw;border-radius:20px;transform:none!important;scroll-snap-align:start}

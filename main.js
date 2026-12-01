@@ -17,6 +17,14 @@ const canHover = matchMedia('(hover:hover)').matches;
 const motion = !reduce && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
 if (motion) gsap.registerPlugin(ScrollTrigger);
 
+/* ---------- fotos da seção Sobre (vêm do dados.js) ---------- */
+if (typeof fotosSobre !== 'undefined') document.querySelectorAll('#story .bp').forEach((fig, i) => {
+  const f = fotosSobre[i];
+  if (!f) return;
+  if (f.foto) fig.querySelector('img').src = f.foto;
+  if (f.data) fig.querySelector('figcaption').textContent = f.data;
+});
+
 /* ---------- som (sempre começa desligado; tudo sintetizado, sem arquivos) ---------- */
 const sfx = (() => {
   let ctx = null, on = false, noiseBuf = null, glitchBuf = null, hoverBuf = null, clickBuf = null;
@@ -1026,6 +1034,19 @@ function splitChars(el){
   const story = $('story'), beats = [...story.querySelectorAll('.beat')];
   const beatWords = beats.map(b => splitWords(b.querySelector('.bt p')));
   const mmStory = gsap.matchMedia();
+  // celular: sem fixar a tela; cada bloco revela as fotos, acende o texto e as duas fotos andam em velocidades diferentes
+  mmStory.add('(max-width: 820px)', () => {
+    gsap.set(beatWords.flat(), {opacity:.26});
+    beats.forEach((b, i) => {
+      const bt = b.querySelector('.bt'), a = b.querySelector('.bp-a'), bb = b.querySelector('.bp-b');
+      gsap.to(beatWords[i], {opacity:1, ease:'none', stagger:.06, scrollTrigger:{trigger:bt, start:'top 82%', end:'bottom 45%', scrub:true}});
+      gsap.fromTo(b.querySelectorAll('.ph'), {clipPath:'inset(100% 0% 0% 0%)'}, {clipPath:'inset(0% 0% 0% 0%)', duration:1.1, ease:'expo.out', stagger:.14, scrollTrigger:{trigger:a, start:'top 86%', once:true}});
+      gsap.fromTo(b.querySelectorAll('.ph img'), {yPercent:-7}, {yPercent:7, ease:'none', scrollTrigger:{trigger:a, start:'top bottom', end:'bottom top', scrub:true}});
+      gsap.fromTo(bb, {y:70}, {y:-50, ease:'none', scrollTrigger:{trigger:a, start:'top bottom', end:'bottom top', scrub:true}});
+      gsap.fromTo(a, {y:20}, {y:-14, ease:'none', scrollTrigger:{trigger:a, start:'top bottom', end:'bottom top', scrub:true}});
+    });
+    return () => gsap.set(story.querySelectorAll('.bt .w > i, .bp, .ph, .ph img'), {clearProps:'all'});
+  });
   mmStory.add('(min-width: 821px)', () => {
     story.classList.add('is-pinned');
     const txt = b => b.querySelector('.bt'), phs = b => b.querySelectorAll('.bp'), big = b => b.querySelector('.beat-word');
@@ -1079,12 +1100,7 @@ function splitChars(el){
     };
   });
   mmStory.add('(max-width: 820px)', () => {
-    beats.forEach(b => {
-      gsap.from(b.querySelector('.bt'), {autoAlpha:0, y:44, duration:1, ease:'power3.out', scrollTrigger:{trigger:b, start:'top 88%', once:true}});
-      // no celular o texto acende palavra por palavra conforme o ato sobe na tela
-      gsap.fromTo(beatWords[beats.indexOf(b)], {opacity:.26}, {opacity:1, ease:'none', stagger:.06, scrollTrigger:{trigger:b.querySelector('.bt'), start:'top 82%', end:'top 30%', scrub:true}});
-      gsap.from(b.querySelectorAll('.ph'), {clipPath:'inset(100% 0% 0% 0%)', duration:1.2, ease:'expo.out', stagger:.12, scrollTrigger:{trigger:b, start:'top 75%', once:true}});
-    });
+    beats.forEach(b => gsap.from(b.querySelector('.bt'), {autoAlpha:0, y:44, duration:1, ease:'power3.out', scrollTrigger:{trigger:b, start:'top 88%', once:true}}));
   });
 
   // títulos: palavras sobem de dentro da máscara
@@ -1119,15 +1135,17 @@ function splitChars(el){
 
   // participações: a rolagem vertical vira horizontal
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 821px)', () => {
-    const track = $('pGrid');
+  mm.add('(min-width: 1px)', () => {
+    const track = $('pGrid'), sec = $('participacoes');
+    sec.classList.add('ht-on');
     const dist = () => Math.max(0, track.scrollWidth - innerWidth);
     const tw = gsap.to(track, {x:() => -dist(), ease:'none',
-      scrollTrigger:{trigger:'.ht-pin', pin:true, scrub:true, start:'top top', end:() => '+=' + dist(), invalidateOnRefresh:true}});
+      scrollTrigger:{trigger:'.ht-pin', pin:true, scrub:true, start:'top top', end:() => '+=' + dist(), invalidateOnRefresh:true, anticipatePin:1}});
     track.querySelectorAll('.pcard').forEach(card => {
       gsap.fromTo(card.querySelector('img'), {xPercent:-7}, {xPercent:7, ease:'none',
         scrollTrigger:{trigger:card, containerAnimation:tw, start:'left right', end:'right left', scrub:true}});
     });
+    return () => sec.classList.remove('ht-on');
   });
 
   // a foto de cada participação ganha cor enquanto passa pela faixa central da tela
