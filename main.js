@@ -19,7 +19,7 @@ if (motion) gsap.registerPlugin(ScrollTrigger);
 
 /* ---------- som (sempre começa desligado; tudo sintetizado, sem arquivos) ---------- */
 const sfx = (() => {
-  let ctx = null, on = false, noiseBuf = null, glitchBuf = null, hoverBuf = null;
+  let ctx = null, on = false, noiseBuf = null, glitchBuf = null, hoverBuf = null, clickBuf = null;
   const GLITCH_PARTS = [0, 1.79, 3.95, 5.78, 9.78]; // início de cada variação dentro de sons/glitch.mp3
   const ensure = () => {
     if (!ctx){
@@ -34,6 +34,7 @@ const sfx = (() => {
       const load = (src, set) => fetch(src).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b, set, () => {})).catch(() => {});
       load('sons/glitch.mp3', buf => { glitchBuf = buf; });
       load('sons/hover.mp3', buf => { hoverBuf = buf; });
+      load('sons/click.mp3', buf => { clickBuf = buf; });
     }
     if (ctx.state === 'suspended') ctx.resume();
     return true;
@@ -51,13 +52,10 @@ const sfx = (() => {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(t); s.stop(t + dur + .02);
   };
+  const sample = (buf, vol) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(ctx.destination); s.start(); };
   const sounds = {
-    hover:  () => {
-      if (!hoverBuf) return tone(2200, .035, .022, 'triangle');
-      const s = ctx.createBufferSource(), g = ctx.createGain();
-      s.buffer = hoverBuf; g.gain.value = .55; s.connect(g); g.connect(ctx.destination); s.start();
-    },
-    click:  () => tone(520, .09, .06, 'sine', 180),
+    hover:  () => hoverBuf ? sample(hoverBuf, .55) : tone(2200, .035, .022, 'triangle'),
+    click:  () => clickBuf ? sample(clickBuf, .32) : tone(520, .09, .06, 'sine', 180),
     // falha digital: um trecho curto e aleatório do arquivo de som
     glitch: () => {
       if (!glitchBuf) return;
@@ -573,7 +571,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && vbox.class
 
 /* ---------- rolagem suave ---------- */
 // a abertura sempre começa do topo: sem isso o navegador devolve a rolagem antiga depois dela
-if (motion && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 let lenis = null;
 if (motion && typeof Lenis !== 'undefined'){
   lenis = new Lenis({lerp:.1});
@@ -583,6 +581,15 @@ if (motion && typeof Lenis !== 'undefined'){
   // janelas abertas (menu, vídeo, fotos) travam a rolagem
   new MutationObserver(() => document.body.classList.contains('menu-open') ? lenis.stop() : lenis.start())
     .observe(document.body, {attributes:true, attributeFilter:['class']});
+}
+// recarregar sempre volta para o hero: tira a âncora do endereço e força o topo depois que tudo carrega
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+if (motion && ScrollTrigger.clearScrollMemory) ScrollTrigger.clearScrollMemory('manual'); // o ScrollTrigger também guarda a rolagem antiga
+{
+  const toTop = () => { scrollTo(0, 0); if (lenis) lenis.scrollTo(0, {immediate:true, force:true}); };
+  toTop();
+  addEventListener('load', toTop);
+  addEventListener('pageshow', e => { if (e.persisted) toTop(); });
 }
 const scrollToEl = el => lenis ? lenis.scrollTo(el, {duration:1.4}) : el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'});
 
@@ -618,7 +625,7 @@ const topo = (() => {
 
   // retícula: uma malha de pontos que engordam e somem conforme uma mancha de ruído passa por eles
   const draw = time => {
-    const z = time * .00009, oy = scrollY * .22, first = Math.floor(oy / GAP), shift = oy - first * GAP;
+    const z = time * .00017, drift = time * .024, oy = scrollY * .22, first = Math.floor(oy / GAP), shift = oy - first * GAP;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = color;
@@ -626,7 +633,7 @@ const topo = (() => {
     for (let r = -1, n = Math.ceil(H / GAP) + 1; r <= n; r++){
       const wy = (r + first) * GAP, y = r * GAP - shift, off = ((r + first) & 1) * GAP * .5;
       for (let x = off; x <= W + GAP; x += GAP){
-        const v = noise(x * FREQ, wy * FREQ, z) + noise(x * FREQ * 2.7 + 40, wy * FREQ * 2.7, z * 1.6) * .35;
+        const v = noise((x + drift) * FREQ, wy * FREQ, z) + noise((x - drift * .6) * FREQ * 2.7 + 40, wy * FREQ * 2.7, z * 1.6) * .35;
         const rad = Math.min(RMAX, Math.max(.55, (v + .08) * 7));
         ctx.moveTo(x + rad, y); ctx.arc(x, y, rad, 0, 6.2832);
       }
