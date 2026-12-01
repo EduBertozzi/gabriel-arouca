@@ -148,6 +148,8 @@ body.menu-on .bar .btn:not(.sq){background:var(--red);color:var(--ink)}
 /* o sobrenome passa na frente do corpo (cheio); só o primeiro nome fica atrás da cabeça */
 .name.l2{z-index:3}
 .name.l2.front{display:none}
+/* na falha do retrato o nome também separa as cores por um instante */
+.hero.glitching .name:not(.front){text-shadow:-5px 0 rgba(25,230,255,.75),5px 0 rgba(255,45,70,.75)}
 /* foto quadrada, maior que a tela: os braços saem pelo rodapé do hero */
 .portrait{position:absolute;z-index:2;left:50%;top:-12.7%;height:153%;aspect-ratio:1;margin-left:-73.9svh;will-change:transform;
   -webkit-mask-image:url(img/gabriel-hero-largo-mask.webp);mask-image:url(img/gabriel-hero-largo-mask.webp);-webkit-mask-size:100% 100%;mask-size:100% 100%}

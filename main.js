@@ -660,7 +660,7 @@ function splitChars(el){
 (() => {
   const hero = $('inicio'), portrait = $('portrait'), cyber = $('cyber'), tc = $('tc'), canvas = $('gl');
   const cur = {x:0, y:0, r:0, mx:0, my:0, scan:0}, to = {x:0, y:0, r:0, mx:0, my:0, scan:0};
-  let lastMove = -1e9, visible = true, raf = 0, started = false, glitchUntil = 0, nextGlitch = 2500;
+  let lastMove = -1e9, visible = true, raf = 0, started = false, glitchUntil = 0, nextGlitch = 2500, glitching = false;
   let gl = null, U = null;
   const t0 = performance.now();
 
@@ -675,13 +675,20 @@ function splitChars(el){
     void main(){
       float d = texture2D(uDepth, v).r;
       vec2 uv = v + uMouse*vec2(-.022, .016)*(d - .3);
-      float a = texture2D(uMask, uv).a;
-      vec3 base = texture2D(uTex, uv).rgb;
+      // falha geral: por um instante algumas faixas do retrato inteiro escorregam e as cores se separam
+      float gb = step(.5, uGlitch);
+      float brow = floor(v.y*22.);
+      float bs = gb*step(.72, rnd(brow + floor(uTime*16.)))*(rnd(brow*1.7 + floor(uTime*16.)) - .5)*.07;
+      vec2 bu = uv + vec2(bs, 0.);
+      float a = texture2D(uMask, bu).a;
+      vec2 sp = vec2(.006*gb, 0.);
+      vec3 base = vec3(texture2D(uTex, bu + sp).r, texture2D(uTex, bu).g, texture2D(uTex, bu - sp).b);
       // onde a camada cyberpunk aparece: círculo do cursor + faixa de varredura
       float dist = distance(vec2(v.x*uAspect, v.y), vec2(uReveal.x*uAspect, uReveal.y));
       float m = 1. - smoothstep(uReveal.z*.6, uReveal.z, dist);
       float band = uScan*(1. - smoothstep(.0, .085, abs(v.y - uBand)));
       m = max(m, band);
+      m = max(m, gb*step(.86, rnd(floor(v.y*11.) + floor(uTime*12.))));
       // falha: algumas linhas escorregam para o lado
       float row = floor(v.y*46.);
       float slip = step(.9, rnd(row + floor(uTime*9.)))*(rnd(row*3.1) - .5)*.16*uGlitch;
@@ -770,14 +777,16 @@ function splitChars(el){
       const dpr = Math.min(devicePixelRatio || 1, 2);
       const w = Math.round(b.width * dpr), h = Math.round(b.height * dpr);
       if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
-      if (now > nextGlitch){ glitchUntil = now + 170; nextGlitch = now + 2000 + Math.random() * 3800; }
+      if (started && now > nextGlitch){ glitchUntil = now + 140 + Math.random() * 200; nextGlitch = now + (Math.random() < .25 ? 420 : 2400 + Math.random() * 3600); }
+      const gOn = now < glitchUntil;
+      if (gOn !== glitching){ glitching = gOn; hero.classList.toggle('glitching', gOn); }
       gl.uniform2f(U.uMouse, cur.mx, cur.my);
       gl.uniform3f(U.uReveal, cur.x / b.width, 1 - cur.y / b.height, cur.r / b.height);
       gl.uniform1f(U.uAspect, b.width / b.height);
       gl.uniform1f(U.uTime, t);
       gl.uniform1f(U.uScan, cur.scan);
-      gl.uniform1f(U.uBand, 1.12 - ((t * .15) % 1.3));
-      gl.uniform1f(U.uGlitch, now < glitchUntil ? 1 : .22);
+      gl.uniform1f(U.uBand, 1.12 - ((t * .22) % 1.3));
+      gl.uniform1f(U.uGlitch, gOn ? 1 : .22);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
@@ -834,13 +843,13 @@ function splitChars(el){
   markPaths.forEach(p => { const l = p.getTotalLength(); gsap.set(p, {strokeDasharray:l, strokeDashoffset:l, fillOpacity:0}); });
   gsap.timeline({defaults:{ease:'power4.out'}})
     // a logo se desenha pelo contorno e preenche; depois o play vira um furo que cresce e abre a tela
-    .to(markPaths, {strokeDashoffset:0, duration:1.35, ease:'power2.inOut'})
-    .to(markPaths, {fillOpacity:1, duration:.45, ease:'power2.out'}, '-=.2')
-    .to('#loaderBar', {scaleX:1, duration:1.9, ease:'power2.inOut'}, 0)
-    .to(zoom, {k:.88, duration:.45, ease:'power2.inOut', onUpdate:place}, '+=.2')
+    .to(markPaths, {strokeDashoffset:0, duration:.75, ease:'power2.inOut'})
+    .to(markPaths, {fillOpacity:1, duration:.3, ease:'power2.out'}, '-=.15')
+    .to('#loaderBar', {scaleX:1, duration:1.15, ease:'power2.inOut'}, 0)
+    .to(zoom, {k:.88, duration:.26, ease:'power2.inOut', onUpdate:place}, '+=.05')
     .add(() => { tri.style.display = 'none'; loader.style.background = 'transparent'; $('loaderBar').style.display = 'none'; })
-    .to(zoom, {k:K, duration:1.15, ease:'expo.in', onUpdate:place, onComplete:() => { loader.classList.add('gone'); clearTimeout(failSafe); lenis && lenis.start(); }})
-    .to('.portrait', {scale:1, autoAlpha:1, duration:1.6, ease:'expo.out'}, '-=.5')
+    .to(zoom, {k:K, duration:.8, ease:'expo.in', onUpdate:place, onComplete:() => { loader.classList.add('gone'); clearTimeout(failSafe); lenis && lenis.start(); }})
+    .to('.portrait', {scale:1, autoAlpha:1, duration:1.6, ease:'expo.out'}, '-=.4')
     .to([heroChars[0], heroChars[2]], {yPercent:0, duration:1.1, stagger:.04}, '<.1')
     .to([heroChars[1], heroChars[3]], {yPercent:0, duration:1.1, stagger:.04}, '<.12')
     .to(['.bar', '.hero-mark', '.tag', '.hero-role'], {autoAlpha:1, duration:.8, stagger:.08}, '<.5')
