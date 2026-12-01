@@ -452,10 +452,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && vbox.class
   };
   addEventListener('scroll', onScroll, {passive:true});
 
-  // Na seção de Contato o balão sai (o contato já está na tela).
+  // Na seção de Contato o botão e o balão saem (o WhatsApp já está na tela, em tamanho grande).
   const contato = $('contato');
   if (contato && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => { contactVisible = e.isIntersecting; if (contactVisible) hide(); }, {threshold:.25}).observe(contato);
+    new IntersectionObserver(([e]) => { contactVisible = e.isIntersecting; if (contactVisible) hide(); $('fabWa').classList.toggle('off', contactVisible); }, {threshold:.25}).observe(contato);
   }
 
   $('waClose').addEventListener('click', e => { e.stopPropagation(); hide(); });
@@ -482,10 +482,10 @@ if (motion && typeof Lenis !== 'undefined'){
 }
 const scrollToEl = el => lenis ? lenis.scrollTo(el, {duration:1.4}) : el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'});
 
-/* ---------- fundo: ondas de áudio que correm na horizontal ---------- */
+/* ---------- fundo: retícula de pontos que pulsa ---------- */
 const topo = (() => {
   const c = $('topo'), ctx = c.getContext('2d');
-  const GAP = 40, STEP = 7, AMP = 30;
+  const GAP = 22, FREQ = .0021, RMAX = 4.2;
   let W = 0, H = 0, dpr = 1, color = 'rgba(236,232,223,.085)';
 
   // ruído de Perlin 3D
@@ -512,22 +512,22 @@ const topo = (() => {
     c.width = W * dpr; c.height = H * dpr;
   };
 
-  // cada linha é uma faixa de áudio: fica quase reta e ganha picos onde o "som" passa
+  // retícula: uma malha de pontos que engordam e somem conforme uma mancha de ruído passa por eles
   const draw = time => {
-    const z = time * .00007, oy = scrollY * .22, first = Math.floor(oy / GAP), shift = oy - first * GAP;
+    const z = time * .00009, oy = scrollY * .22, first = Math.floor(oy / GAP), shift = oy - first * GAP;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.strokeStyle = color; ctx.lineWidth = 1.1; ctx.lineJoin = 'round';
+    ctx.fillStyle = color;
     ctx.beginPath();
-    for (let r = -2, n = Math.ceil(H / GAP) + 2; r <= n; r++){
-      const row = r + first, base = r * GAP - shift;
-      for (let x = -STEP; x <= W + STEP; x += STEP){
-        const e = Math.max(0, noise(x * .0014 - z * 3, row * .21, z) * 1.7 + .05), env = Math.min(1, e * e * 2.2);
-        const y = base + noise(x * .0011, row * .09, z) * 16 + noise(x * .026 + z * 16, row * .8, z * 2) * AMP * env;
-        x < 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    for (let r = -1, n = Math.ceil(H / GAP) + 1; r <= n; r++){
+      const wy = (r + first) * GAP, y = r * GAP - shift, off = ((r + first) & 1) * GAP * .5;
+      for (let x = off; x <= W + GAP; x += GAP){
+        const v = noise(x * FREQ, wy * FREQ, z) + noise(x * FREQ * 2.7 + 40, wy * FREQ * 2.7, z * 1.6) * .35;
+        const rad = Math.min(RMAX, Math.max(.55, (v + .08) * 7));
+        ctx.moveTo(x + rad, y); ctx.arc(x, y, rad, 0, 6.2832);
       }
     }
-    ctx.stroke();
+    ctx.fill();
   };
 
   resize();
